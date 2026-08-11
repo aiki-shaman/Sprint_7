@@ -44,11 +44,16 @@ public class CourierCreateTest extends BaseApiTest {
 
         courierClient.create(courier)
                 .then()
-                .statusCode(201);
+                .statusCode(201)
+                .body("ok", equalTo(true));
 
         courierClient.create(courier)
                 .then()
-                .statusCode(409);
+                .statusCode(409)
+                .body(
+                        "message",
+                        equalTo("Этот логин уже используется. Попробуйте другой.")
+                );
     }
 
     @Test
@@ -59,7 +64,8 @@ public class CourierCreateTest extends BaseApiTest {
 
         courierClient.create(courier)
                 .then()
-                .statusCode(201);
+                .statusCode(201)
+                .body("ok", equalTo(true));
 
         Courier secondCourier = new Courier(
                 courier.getLogin(),
@@ -69,7 +75,11 @@ public class CourierCreateTest extends BaseApiTest {
 
         courierClient.create(secondCourier)
                 .then()
-                .statusCode(409);
+                .statusCode(409)
+                .body(
+                        "message",
+                        equalTo("Этот логин уже используется. Попробуйте другой.")
+                );
     }
 
     @ParameterizedTest(name = "Missing field: {0}")
@@ -97,6 +107,10 @@ public class CourierCreateTest extends BaseApiTest {
 
         courierClient.create(courier)
                 .then()
-                .statusCode(400);
+                .statusCode(400)
+                .body(
+                        "message",
+                        equalTo("Недостаточно данных для создания учетной записи")
+                );
     }
 }

@@ -12,6 +12,7 @@ import ru.praktikum.scooter.model.Courier;
 import ru.praktikum.scooter.model.CourierCredentials;
 import ru.praktikum.scooter.util.TestData;
 
+import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 
 @Feature("Courier login")
@@ -28,7 +29,8 @@ public class CourierLoginTest extends BaseApiTest {
 
         courierClient.create(courier)
                 .then()
-                .statusCode(201);
+                .statusCode(201)
+                .body("ok", equalTo(true));
     }
 
     @AfterEach
@@ -76,7 +78,11 @@ public class CourierLoginTest extends BaseApiTest {
 
         courierClient.login(credentials)
                 .then()
-                .statusCode(400);
+                .statusCode(400)
+                .body(
+                        "message",
+                        equalTo("Недостаточно данных для входа")
+                );
     }
 
     @Test
@@ -84,14 +90,15 @@ public class CourierLoginTest extends BaseApiTest {
     public void wrongPasswordReturnsError() {
 
         CourierCredentials credentials =
-                new CourierCredentials(
-                        courier.getLogin(),
-                        "wrongPassword"
-                );
+                TestData.credentialsWithWrongPassword(courier);
 
         courierClient.login(credentials)
                 .then()
-                .statusCode(404);
+                .statusCode(404)
+                .body(
+                        "message",
+                        equalTo("Учетная запись не найдена")
+                );
     }
 
     @Test
@@ -106,7 +113,11 @@ public class CourierLoginTest extends BaseApiTest {
 
         courierClient.login(credentials)
                 .then()
-                .statusCode(404);
+                .statusCode(404)
+                .body(
+                        "message",
+                        equalTo("Учетная запись не найдена")
+                );
     }
 
     @Test
@@ -114,13 +125,14 @@ public class CourierLoginTest extends BaseApiTest {
     public void nonexistentCourierCannotLogin() {
 
         CourierCredentials credentials =
-                new CourierCredentials(
-                        "nonexistent_" + System.currentTimeMillis(),
-                        "password123"
-                );
+                TestData.nonexistentCourierCredentials();
 
         courierClient.login(credentials)
                 .then()
-                .statusCode(404);
+                .statusCode(404)
+                .body(
+                        "message",
+                        equalTo("Учетная запись не найдена")
+                );
     }
 }

@@ -9,8 +9,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import ru.praktikum.scooter.client.OrderClient;
 import ru.praktikum.scooter.model.Order;
+import ru.praktikum.scooter.util.TestData;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -40,17 +40,7 @@ public class OrderCreateTest extends BaseApiTest {
             List<String> colors
     ) {
 
-        Order order = new Order(
-                "Max",
-                "Test",
-                "Moscow, Test street 1",
-                4,
-                "+7 800 355 35 35",
-                5,
-                LocalDate.now().plusDays(2).toString(),
-                "Test order",
-                colors
-        );
+        Order order = TestData.orderWithColors(colors);
 
         Response response = orderClient.create(order);
 
